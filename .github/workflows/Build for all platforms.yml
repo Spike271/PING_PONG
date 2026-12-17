@@ -47,6 +47,12 @@ jobs:
             cpp_compiler: clang++
           - c_compiler: cl
             cpp_compiler: cl
+          - os: ubuntu-latest
+            asset: Ubuntu
+          - os: macos-latest
+            asset: MacOS
+          - os: windows-latest
+            asset: X64-Windows
 
     steps:
       - uses: actions/checkout@v7
@@ -83,7 +89,7 @@ jobs:
         shell: bash
         run: |
           cd build
-          name="PING_PONG-${{ runner.os }}-${{ runner.arch }}-${{ matrix.c_compiler }}"
+          name="${{ matrix.asset }}"
 
           exe=PING_PONG
           [ -e PING_PONG.exe ] && exe=PING_PONG.exe
@@ -93,11 +99,7 @@ jobs:
           [ -d res ] && files+=(res)
 
           mkdir package
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            cmake -E tar cf "package/$name.zip" --format=zip -- "${files[@]}"
-          else
-            cmake -E tar czf "package/$name.tar.gz" -- "${files[@]}"
-          fi
+          cmake -E tar cf "package/$name.zip" --format=zip -- "${files[@]}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
